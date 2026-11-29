@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaavi studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Figtree:wght@400;500;600&family=Baloo+Tamma+2:wght@500;700&family=Baloo+2:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm and crafted, a mason's workshop beside a temple wall in Honnavar
+IDEA: a lime-plastered wall where the red laterite layer is carved away
+PICTURE: the live canvas (mural, frieze, photo or game), full width at the top of each view
+COLOUR and TYPE: laterite red, lime white, deep maroon; Rozha One with Figtree
+LAYOUT: carved band header, tab row, canvas, controls in a calm grid, short notes */
+:root{color-scheme:light dark;--bg:light-dark(#f3ede0,#1f0e0a);--ink:light-dark(#3a1a12,#f1eadb);--soft:light-dark(#76503f,#c9ad9f);--red:light-dark(#8b3626,#d6684f);--panel:light-dark(#ebe1cd,#2d140f);--line:light-dark(#d6c7ad,#4d281d);--deep:#6e2618}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{height:34px;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='none' stroke='%23f1eadb' stroke-width='2'%3E%3Cpath d='M0 3H34M0 31H34'/%3E%3Cpath d='M1 27A16 16 0 0 1 33 27'/%3E%3C/g%3E%3Ccircle cx='17' cy='19' r='2.6' fill='%23f1eadb'/%3E%3C/svg%3E") repeat-x}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px;padding-top:clamp(18px,3vw,34px);padding-bottom:8px}
+h1{font:400 clamp(38px,6vw,56px)/1 'Rozha One',Georgia,serif;margin:0;color:var(--red)}
+.sub{margin:6px 0 0;color:var(--soft);max-width:56ch}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 12px;scrollbar-width:thin}
+.tabs button{flex:none;font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#f6f0e4}
+.tabs .gameTab{border-color:var(--red);color:var(--red)}
+.tabs .gameTab[aria-selected=true]{color:#f6f0e4}
+.stage{position:relative;background:var(--deep);border-radius:14px;overflow:hidden;line-height:0;box-shadow:0 1px 0 var(--line)}
+canvas{width:100%;height:auto;display:block}
+#cv{touch-action:pan-y}#gcv{touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 22px;margin-top:14px;align-items:center}
+label{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft)}
+.grid label{justify-content:space-between}
+.grid label span:first-child{flex:none;min-width:7.5em}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+output{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+button,select,.file{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+select{font-size:16px;padding:0 10px}
+.primary,.file{background:var(--red);color:#f6f0e4;border-color:var(--red)}
+.file{display:inline-flex;align-items:center;position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,.file:focus-within,textarea:focus-visible{outline:3px solid #e0a43c;outline-offset:2px}
+textarea{flex:1 1 100%;font:16px/1.4 Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:68px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}.chips button{font-weight:400;font-size:14px}
+#ptitle{font:400 24px/1.2 'Rozha One',Georgia,serif;color:var(--red);margin:0;flex:1 1 100%}
+.note{font-size:14px;color:var(--soft);margin:0}
+.savebar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line)}
+#fallback img{width:100%;border-radius:10px;margin-top:8px}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(40,10,5,.42);line-height:1.45}
+.card{background:#8b3626;color:#f1eadb;border:3px double #f1eadb;outline:1.5px dashed rgba(241,234,219,.55);outline-offset:-11px;border-radius:6px;padding:20px 24px;max-width:560px;max-height:100%;overflow:auto;text-align:center}
+.card .kick{font-size:14px;margin:0 0 2px;opacity:.9}
+.card h2{font:400 clamp(24px,4vw,34px)/1.1 'Rozha One',Georgia,serif;margin:0 0 8px}
+.card p{margin:0 0 14px}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.card button{background:#f1eadb;color:#6e2618;border-color:#f1eadb}.card button.alt{background:transparent;color:#f1eadb}
+.days{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px}.days button{flex:none;font-weight:400;font-size:14px}.days button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 40px;margin:44px 0 0;padding:22px 0 40px;border-top:1.5px solid var(--line)}
+.about h2{font:400 26px/1.1 'Rozha One',Georgia,serif;color:var(--red);margin:0 0 8px}
+.about p{margin:0 0 10px;max-width:62ch}
+.how{background:var(--panel);border-radius:12px;padding:12px 16px;margin-top:14px}
+.how summary{font-weight:600;cursor:pointer;min-height:28px}.how ol{margin:8px 0 6px;padding-left:1.3em}.how li{margin:3px 0}
+.lbl{font-weight:600;margin:16px 0 6px}
+.examples{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.ex{flex:none;width:150px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:center;min-height:0;height:auto;scroll-snap-align:start;font-weight:500;font-size:13px;line-height:1.25;text-align:center}
+.ex img{width:132px;height:132px;object-fit:contain;background:var(--deep);border-radius:6px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 18px;margin-top:12px}
+.form label{flex-direction:column;align-items:stretch;gap:4px}.form label span{font-size:14px}
+.form .wide{grid-column:1/-1}.form .chk{flex-direction:row;align-items:center;align-self:end;min-height:44px}
+.form input[type=text],.form textarea{font:16px/1.4 Figtree,'Baloo Tamma 2','Baloo 2',system-ui,sans-serif;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.form textarea{resize:vertical}
+.cal{display:flex;gap:10px;flex-wrap:wrap}
+.cal button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;height:auto;text-align:left;font-weight:400;font-size:14px;line-height:1.3;max-width:300px}
+.cal b{font-size:16px;color:var(--red)}.cal .go{font-weight:600;color:var(--red);margin-top:2px}
+.photo{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.form .inl{flex-direction:row;align-items:center;gap:8px}
+.hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){.card{padding:14px}.card p{font-size:15px;margin-bottom:10px}.grid label span:first-child{min-width:6.5em}}
+</style>
+</head>
+<body>
+<header>
+<div class="band" aria-hidden="true"></div>
+<div class="wrap">
+<div><h1>Kaavi studio</h1><p class="sub">Red laterite carved back to white lime: the wall art of coastal Karnataka and Goa. Draw murals, make posters, cards and logos in Kannada, Hindi or English, carve a photo, or chase the morning bus through Honnavar.</p></div>
+</div>
+<div class="wrap"><nav class="tabs" id="tabs" role="tablist" aria-label="Studio tools">
+<button role="tab" id="t-mural" aria-selected="true">Mural</button>
+<button role="tab" id="t-frieze" aria-selected="false">Endless frieze</button>
+<button role="tab" id="t-make" aria-selected="false">Make a design</button>
+<button role="tab" id="t-photo" aria-selected="false">Photo or poster to Kaavi</button>
+<button role="tab" id="t-game" aria-selected="false" class="gameTab">Game: Catch the 7:40</button>
+</nav></div>
+</header>
+
+<main class="wrap">
+<section id="v-studio">
+<div class="stage"><canvas id="cv" width="1200" height="800" aria-label="Kaavi artwork"></canvas></div>
+
+<div id="c-mural" class="ctl">
+<button id="newMural" class="primary">New mural</button>
+<label>Layout <select id="layout"><option value="any">Surprise me</option><option value="temple">Temple wall</option><option value="grid">Panel grid</option><option value="band">Frieze wall</option></select></label>
+</div>
+
+<div id="c-frieze" class="ctl hide">
+<button id="play">Pause</button><button id="newFrieze">New frieze</button>
+<label>Speed <input type="range" id="speed" min="0" max="4" step="0.5" value="1"></label>
+<p class="note">Drag the frieze to move along it.</p>
+</div>
+
+<div id="c-make" class="hide">
+<details class="how" open><summary>How it works</summary>
+<ol><li>Choose what you're making: a poster, greeting card, logo, message card, invitation or Honnavar postcard. Or tap a festival under Coming up.</li><li>Pick the language for the sample words, then type your own. Kannada, Hindi (Devanagari) and English all work, and you can mix them.</li><li>Pick a size, a border, a motif and a lettering style. Add a photo if you like: it goes into a carved arch or circle where the motif would be.</li><li>Tap <b>New variation</b> for different border details, then <b>Save as PNG</b>, share it, or print a wall stencil.</li></ol>
+<p class="note">Kaavi uses only two colours, red laterite and white lime, so every design is carved in those two. Long text is shrunk to fit; shorter words look bolder.</p></details>
+<div id="w-cal"><p class="lbl">Coming up</p><div class="cal" id="d-cal"></div></div>
+<p class="lbl">Start from an example</p>
+<div class="examples" id="d-examples"></div>
+<div class="form">
+<label><span>Making a</span><select id="d-kind"><option value="poster">Poster</option><option value="card">Greeting card</option><option value="logo">Logo</option><option value="message">Message card</option><option value="invite">Invitation</option><option value="postcard">Honnavar postcard</option></select></label>
+<label><span>Language of sample words</span><select id="d-lang"><option value="en">English</option><option value="kn">ಕನ್ನಡ Kannada</option><option value="hi">हिन्दी Hindi</option></select></label>
+<label id="w-occ"><span>Occasion</span><select id="d-occ"><option value="deepavali">Deepavali</option><option value="ugadi">Ugadi</option><option value="sankranti">Makara Sankranti</option><option value="ganesh">Ganesh Chaturthi</option><option value="christmas">Christmas</option><option value="eid">Eid</option><option value="birthday">Birthday</option><option value="wedding">Wedding</option><option value="thanks">Thank you</option><option value="custom">Something else</option></select></label>
+<label id="w-itype" class="hide"><span>Invitation for</span><select id="d-itype"><option value="wedding">Wedding</option><option value="house">Housewarming (gruhapravesha)</option><option value="naming">Naming ceremony (namakarana)</option></select></label>
+<label id="w-scene" class="hide"><span>Postcard picture</span><select id="d-scene"><option value="river">Sharavati river and bridge</option><option value="beach">Kasarkod beach</option><option value="island">Mavinakurve island</option><option value="bus">The 7:40 bus</option></select></label>
+<label><span>Size</span><select id="d-size"></select></label>
+<label id="w-title" class="wide"><span id="l-title">Title</span><input id="d-title" type="text" maxlength="120"></label>
+<label id="w-sub" class="wide"><span id="l-sub">Details</span><textarea id="d-sub" rows="2" maxlength="400"></textarea></label>
+<label id="w-when"><span id="l-when">Date and time</span><input id="d-when" type="text" maxlength="60"></label>
+<label id="w-where"><span id="l-where">Place</span><input id="d-where" type="text" maxlength="80"></label>
+<label id="w-foot"><span id="l-foot">Organised by</span><input id="d-foot" type="text" maxlength="80"></label>
+<label id="w-motif"><span>Motif</span><select id="d-motif"><option value="auto">Automatic</option><option value="deepa">Oil lamp (deepa)</option><option value="kalasha">Kalasha</option><option value="pair">Two peacocks and kalasha</option><option value="peacock">Peacock</option><option value="lotus">Lotus</option><option value="rosette">Rosette (sun)</option><option value="fish">Pair of fish</option><option value="elephants">Elephants</option><option value="kite">Kite</option><option value="star">Star lantern</option><option value="crescent">Crescent moon</option><option value="cake">Birthday cake</option><option value="none">No motif</option></select></label>
+<label><span>Border</span><select id="d-border"><option value="any">Surprise me</option><option value="scallop">Scallops</option><option value="zig">Zigzag</option><option value="beads">Beads</option><option value="diamond">Diamonds</option><option value="leaf">Leaves</option><option value="wave">Waves</option></select></label>
+<label><span>Lettering</span><select id="d-letter"><option value="solid">Solid carved</option><option value="outline">Outline only</option><option value="inlay">Inlay (double line)</option></select></label>
+<label class="chk"><input type="checkbox" id="d-swap"> White wall with red carving</label>
+<div id="w-photo" class="wide photo"><span class="file">Add a photo<input type="file" id="d-pfile" accept="image/*" aria-label="Add a photo to the design"></span>
+<label class="inl">Photo look <select id="d-plook"><option value="carved">Carved in Kaavi</option><option value="lines">Carved outlines</option><option value="duo">Red and cream photo</option></select></label>
+<label class="inl">Frame <select id="d-pshape"><option value="arch">Arch</option><option value="circle">Circle</option></select></label>
+<button id="d-pclear" class="hide" type="button">Remove photo</button><span class="note" id="d-pnote">The photo takes the place of the motif. It stays on your device.</span></div>
+</div>
+<div class="ctl"><button id="d-vary" class="primary">New variation</button><button id="d-reset">Reset words</button><button id="d-poster">Already have a poster? Turn it into Kaavi</button></div>
+</div>
+
+<div id="c-photo" class="hide">
+<details class="how"><summary>How it works</summary>
+<ol><li>Choose a photo, or a poster or card you already have. It stays on your device.</li><li>Pick a style. <b>Carved lines</b> draws outlines only, <b>Lines and shading</b> adds engraved hatching, <b>Stencil</b> makes flat two-tone shapes, and <b>Poster</b> keeps lettering readable.</li><li>Use <b>Brightness</b> to decide what turns white and what stays red; the other sliders set how many lines appear and how thick they are.</li></ol>
+<p class="note">Kaavi has just two colours, so colours become light or dark. Bold posters with big, clear text convert best; very small print may be lost.</p></details>
+<div class="ctl">
+<span class="file">Choose a photo<input type="file" id="file" accept="image/*" aria-label="Choose a photo"></span>
+<label>Style <select id="style"><option value="lines">Carved lines</option><option value="shade" selected>Lines and shading</option><option value="stencil">Stencil</option><option value="poster">Poster (keeps text)</option></select></label>
+<label><input type="checkbox" id="frame" checked> Carved frame</label>
+<label><input type="checkbox" id="swap"> Swap colours</label>
+<span class="note" id="pwork" role="status"></span>
+</div>
+<div class="grid">
+<label><span>Fine detail</span><input type="range" id="fine" min="0" max="100" value="62"><output id="fineV">62</output></label>
+<label><span>Line amount</span><input type="range" id="edge" min="0" max="100" value="50"><output id="edgeV">50</output></label>
+<label><span>Line weight</span><input type="range" id="thick" min="0" max="100" value="38"><output id="thickV">38</output></label>
+<label><span>Brightness</span><input type="range" id="lvl" min="5" max="95" value="50"><output id="lvlV">50</output></label>
+</div>
+<p class="note hide" id="photoNote" style="margin-top:10px">Showing a sample beach drawing. Choose your own photo; it never leaves your device.</p>
+</div>
+
+<div class="savebar"><button id="save" class="primary">Save as PNG</button><button id="share" class="hide">Share</button><button id="stencil">Wall stencil (PDF)</button><span class="note" id="msg" role="status"></span></div>
+<div id="stpanel" class="how hide"><p style="margin:0 0 8px"><b>Print this design big enough to trace onto a real wall.</b> Pick how wide it should be on the wall. You'll get numbered A4 pages: tape them edge to edge, trace the black lines, then scrape away the areas shaded grey.</p>
+<div class="ctl" style="margin-top:0"><label>Width on the wall <input type="number" id="stw" min="20" max="400" value="120" style="width:6em;min-height:44px;font-size:16px;padding:0 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"> cm</label><label><input type="checkbox" id="stfill" checked> Shade the areas to carve</label><button id="stgo" class="primary">Make the PDF</button><span class="note" id="stmsg" role="status"></span></div></div>
+<div id="fallback" class="hide"><p class="note">Tap and hold (or right-click) the picture to save it.</p><img id="fbimg" alt="Your Kaavi artwork"></div>
+</section>
+
+<section id="v-game" class="hide">
+<div class="stage">
+<canvas id="gcv" width="960" height="540" aria-label="Catch the 7:40 game. Appu chases the morning bus through Honnavar. Tap or press Space to jump."></canvas>
+<div class="ov" id="gov"><div class="card" role="dialog" aria-live="polite"><p class="kick" id="gKick"></p><h2 id="gTitle"></h2><p id="gText"></p><div class="row"><button id="gBtn"></button><button id="gBtn2" class="alt hide"></button></div></div></div>
+</div>
+<div class="ctl"><button id="gPause">Pause</button><button id="gReset">Start from day 1</button><span class="note" id="gCoins"></span></div>
+<p class="note" style="margin-top:10px">Tap, click or press Space to jump; tap again in the air to jump twice; hold for a higher jump. Grab a cycle or a glass of chai to go faster. Bumping into things slows Appu down, and the bus waits a few seconds at every stop.</p>
+<div class="days" id="gDays" aria-label="Days played"></div>
+</section>
+
+<section class="about">
+<div><h2>About Kaavi</h2>
+<p>Kaavi (also kavi or kaavi kale) uses a single colour: red from powdered laterite stone, called kaav, laid over white lime plaster. The mason cuts the red layer away so the white shows through. On this damp coast painted colours peel within a few years, but carved plaster lasts.</p>
+<p>You can still see it on old temples in Uttara Kannada, at places like Kumta and Honnavar, and in Goa.</p></div>
+<div><h2>How the photo carving works</h2>
+<p>The page finds the direction of every edge in your photo, then blurs only along that direction. That joins broken bits into long, smooth strokes, the way a mason carves one confident line instead of many scratches. This is the flow-based difference-of-Gaussians method from computer graphics research by Kang, Lee and Chui, and by Winnemöller.</p>
+<p>Shading becomes diagonal hatching that gets thicker in brighter areas, like an engraving.</p></div>
+<div><h2>About the game</h2>
+<p>Appu, his family and his bus troubles are made up. The places are real: Honnavar town, the Sharavati, its paddy fields and the hills behind. Play a day, catch the bus, and a new day with a new reason to run is always waiting.</p></div>
+</section>
+</main>
+
+<script src="core.js"></script>
+<script src="photo-worker.js"></script>
+<script src="game.js"></script>
+<script src="design.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
