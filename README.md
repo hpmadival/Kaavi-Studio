@@ -1,4 +1,4 @@
-# Kaavi Studio
+# Kaavi studio
 
 Kaavi is the red-and-white carved plaster art of coastal Karnataka and Goa. This site lets you:
 
