@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kaavi studio</title>
+<meta name="description" content="Free Kaavi art studio: draw red-and-white carved murals, make festival cards, invitations, posters and logos in Kannada, Hindi or English, turn photos into Kaavi, and play a Honnavar bus-chase game.">
+<meta name="author" content="Harshit Prakash Madival">
+<meta property="og:title" content="Kaavi Studio: the carved wall art of coastal Karnataka, on your phone">
+<meta property="og:description" content="Make Kaavi murals, festival cards, invitations and posters in Kannada, Hindi or English. Free, and your photos stay on your device.">
+<meta property="og:image" content="https://hpmadival.github.io/Kaavi-Studio/thumb.jpg">
+<meta property="og:url" content="https://hpmadival.github.io/Kaavi-Studio/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 64 64&quot;%3E%3Crect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;14&quot; fill=&quot;#8b3626&quot;/%3E%3Cg fill=&quot;#f1eadb&quot;%3E%3Cpath d=&quot;M32 10C38.5 18 38.5 29 32 38C25.5 29 25.5 18 32 10Z&quot;/%3E%3Cpath d=&quot;M30.6 38.5C23 37 17.5 30.5 16 21.5C24 22.5 29.5 29 30.6 38.5Z&quot;/%3E%3Cpath d=&quot;M33.4 38.5C41 37 46.5 30.5 48 21.5C40 22.5 34.5 29 33.4 38.5Z&quot;/%3E%3Cpath d=&quot;M29.5 40C21.5 41 13.5 38 9.5 32.5C18 30.5 25.5 34 29.5 40Z&quot;/%3E%3Cpath d=&quot;M34.5 40C42.5 41 50.5 38 54.5 32.5C46 30.5 38.5 34 34.5 40Z&quot;/%3E%3C/g%3E%3Cg fill=&quot;none&quot; stroke=&quot;#8b3626&quot; stroke-width=&quot;1.1&quot; stroke-linecap=&quot;round&quot;%3E%3Cpath d=&quot;M32 17V31&quot;/%3E%3C/g%3E%3Cg fill=&quot;none&quot; stroke=&quot;#f1eadb&quot; stroke-width=&quot;2.6&quot; stroke-linecap=&quot;round&quot;%3E%3Cpath d=&quot;M9 46Q14.5 43 20 46T31 46T42 46T53 46&quot;/%3E%3Cpath d=&quot;M14 52.5Q19.5 49.5 25 52.5T36 52.5T47 52.5&quot;/%3E%3Cpath d=&quot;M21 58.5Q26.5 55.5 32 58.5T43 58.5&quot;/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Figtree:wght@400;500;600&family=Baloo+Tamma+2:wght@500;700&family=Baloo+2:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -74,6 +84,19 @@ textarea{flex:1 1 100%;font:16px/1.4 Figtree,system-ui,sans-serif;padding:10px 1
 .cal button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;height:auto;text-align:left;font-weight:400;font-size:14px;line-height:1.3;max-width:300px}
 .cal b{font-size:16px;color:var(--red)}.cal .go{font-weight:600;color:var(--red);margin-top:2px}
 .photo{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.form .inl{flex-direction:row;align-items:center;gap:8px}
+.maker{display:flex;gap:18px;align-items:flex-start;margin:0 0 40px;padding:20px 22px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line)}
+.maker p{margin:0}.maker .by{font:400 22px/1.2 'Rozha One',Georgia,serif;color:var(--red);margin-bottom:4px}.maker .by b{font-weight:400}
+.maker .seal{flex:none;width:58px;height:58px;border-radius:50%;background:var(--deep) url("logo.svg") center/cover}
+.maker a{color:var(--red)}
+@media(min-width:1000px){
+#v-studio{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(380px,.9fr);column-gap:28px;align-items:start}
+#v-studio>.stage{grid-column:1;grid-row:1/span 30;position:sticky;top:12px;justify-self:center;width:fit-content;max-width:100%;background:transparent}
+#v-studio>.stage canvas{width:auto;max-width:100%;max-height:calc(100vh - 24px)}
+#v-studio>:not(.stage){grid-column:2}
+#v-studio>.ctl:first-of-type,#c-make>.how:first-child,#c-photo>.how:first-child{margin-top:0}
+#c-mural,#c-frieze{margin-top:0}
+}
+.brand{display:flex;gap:16px;align-items:center}.brand img{flex:none;width:clamp(46px,6vw,64px);height:auto;border-radius:14px}
 .hide{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:600px){.card{padding:14px}.card p{font-size:15px;margin-bottom:10px}.grid label span:first-child{min-width:6.5em}}
@@ -83,7 +106,7 @@ textarea{flex:1 1 100%;font:16px/1.4 Figtree,system-ui,sans-serif;padding:10px 1
 <header>
 <div class="band" aria-hidden="true"></div>
 <div class="wrap">
-<div><h1>Kaavi studio</h1><p class="sub">Red laterite carved back to white lime: the wall art of coastal Karnataka and Goa. Draw murals, make posters, cards and logos in Kannada, Hindi or English, carve a photo, or chase the morning bus through Honnavar.</p></div>
+<div class="brand"><img src="logo.svg" alt="" width="58" height="58"><div><h1>Kaavi Studio</h1><p class="sub">Red laterite carved back to white lime: the wall art of coastal Karnataka and Goa. Draw murals, make posters, cards and logos in Kannada, Hindi or English, carve a photo, or chase the morning bus through Honnavar.</p></div></div>
 </div>
 <div class="wrap"><nav class="tabs" id="tabs" role="tablist" aria-label="Studio tools">
 <button role="tab" id="t-mural" aria-selected="true">Mural</button>
@@ -186,6 +209,14 @@ textarea{flex:1 1 100%;font:16px/1.4 Figtree,system-ui,sans-serif;padding:10px 1
 <div><h2>About the game</h2>
 <p>Appu, his family and his bus troubles are made up. The places are real: Honnavar town, the Sharavati, its paddy fields and the hills behind. Play a day, catch the bus, and a new day with a new reason to run is always waiting.</p></div>
 </section>
+<footer class="maker">
+<div class="seal" aria-hidden="true"></div>
+<div><p class="by">Made by <b>Harshit Prakash Madival</b></p>
+<p>M.Tech student, National Institute of Technology Karnataka (NITK), Surathkal</p>
+<p>From Honnavar, Uttara Kannada</p>
+<p class="note" style="margin-top:8px">Kaavi Studio is a free tribute to the masons and artists who keep Kaavi alive. To learn the real craft, join a workshop by a Kaavi artist. <a href="https://github.com/hpmadival/Kaavi-Studio">Source code on GitHub</a></p>
+<p class="note" style="margin-top:6px">&copy; 2026 Harshit Prakash Madival. Code under the <a href="https://github.com/hpmadival/Kaavi-Studio/blob/main/LICENSE">MIT License</a>. The name Kaavi Studio and the lotus logo are not covered by that licence. Designs you make are yours. Fonts under the SIL Open Font License; wall stencils use jsPDF (MIT).</p></div>
+</footer>
 </main>
 
 <script src="core.js"></script>

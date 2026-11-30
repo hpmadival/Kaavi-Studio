@@ -86,16 +86,25 @@ im.onerror=()=>{$('msg').textContent="That file couldn't be opened as a picture.
 $('d-poster').onclick=()=>{go('photo',true);$('style').value='poster';$('fine').value=88;showVal();if(otsu)$('lvl').value=otsu;$('file').click();photo()};
 $('style').addEventListener('change',()=>{if($('style').value==='poster'&&otsu){$('lvl').value=otsu;showVal()}});
 
+/* watermark: every saved or shared picture carries a small carved label */
+const SITE='hpmadival.github.io/Kaavi-Studio';
+function wm(){const W=cv.width,H=cv.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0);
+/* a faint lotus mark pressed into the plaster: soft shadow, soft highlight, about 15 percent strength */
+const u=Math.min(W,H),S=Math.max(18,Math.round(u*.034)),m=Math.round(u*.026),fs=Math.max(9,Math.round(S*.34));x.font='600 '+fs+'px Figtree, system-ui, sans-serif';
+const tw=x.measureText('Kaavi Studio').width,gx=W-m-S-tw-S*.15,gy=H-m-S,d=Math.max(.6,S/40);
+const draw=(col,ox,oy)=>{drawLogoMark(x,gx+ox,gy+oy,S,col);x.fillStyle=col;x.textBaseline='middle';x.textAlign='left';x.fillText('Kaavi Studio',gx+S*1.1+ox,gy+S*.62+oy)};
+x.save();x.globalAlpha=.14;draw('#3a0f08',d,d);x.globalAlpha=.16;draw('#f6efe0',0,0);x.restore();return c}
+
 /* saving */
 let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
-function fallback(){if(!window.claude){const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='kaavi-'+mode+'.png';document.body.appendChild(a);a.click();a.remove();$('msg').textContent='Downloaded';return}$('fbimg').src=cv.toDataURL('image/png');$('fallback').classList.remove('hide')}
+function fallback(){if(!window.claude){const a=document.createElement('a');a.href=wm().toDataURL('image/png');a.download='kaavi-'+mode+'.png';document.body.appendChild(a);a.click();a.remove();$('msg').textContent='Downloaded';return}$('fbimg').src=wm().toDataURL('image/png');$('fallback').classList.remove('hide')}
 $('save').onclick=()=>{const name='kaavi-'+mode+'.png';if(!dl){fallback();return}
-const u=cv.toDataURL('image/png'),bin=atob(u.split(',')[1]),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+const u=wm().toDataURL('image/png'),bin=atob(u.split(',')[1]),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
 dl.save({filename:name,data:buf}).then(()=>{$('msg').textContent='Saved'}).catch(err=>{const c=err&&err.code;if(c==='declined')$('msg').textContent='Not saved';else if(c==='rate_limited')$('msg').textContent='Try again in a moment';else fallback()})};
 
 /* share on phones (works on your own website, not inside Claude) */
 (function(){let ok=false;try{ok=!window.claude&&!!navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.png',{type:'image/png'})]})}catch(e){}
-if(!ok)return;const b=$('share');b.classList.remove('hide');b.onclick=()=>{cv.toBlob(bl=>{const f=new File([bl],'kaavi-'+mode+'.png',{type:'image/png'});navigator.share({files:[f],title:'Made with Kaavi studio'}).catch(()=>{})},'image/png')}})();
+if(!ok)return;const b=$('share');b.classList.remove('hide');b.onclick=()=>{wm().toBlob(bl=>{const f=new File([bl],'kaavi-'+mode+'.png',{type:'image/png'});navigator.share({files:[f],title:'Made with Kaavi studio'}).catch(()=>{})},'image/png')}})();
 
 /* wall stencil: numbered A4 pages to trace a design onto a real wall */
 $('stencil').onclick=()=>$('stpanel').classList.toggle('hide');
@@ -107,7 +116,7 @@ for(let i=0;i<n;i++){const X=i%ow,Y=(i/ow)|0,inside=X<dw&&Y<dh;let e=false;if(in
 const v=!inside?255:e?0:(m[i]&&fill)?222:255;a[i*4]=a[i*4+1]=a[i*4+2]=v;a[i*4+3]=255}x.putImageData(id,0,0);return t}
 function buildStencil(wcm,fill){const{jsPDF}=window.jspdf,pdf=new jsPDF({unit:'cm',format:'a4'}),PW=19,PH=26.5,SW=cv.width,SH=cv.height,hcm=wcm*SH/SW,cols=Math.ceil(wcm/PW-1e-6),rows=Math.ceil(hcm/PH-1e-6),ppc=SW/wcm,DPC=55;
 if(cols*rows>80)throw new Error('too big');
-pdf.setFontSize(20);pdf.text('Kaavi wall stencil',1,2);pdf.setFontSize(11);
+pdf.setFontSize(20);pdf.text('Kaavi wall stencil',1,2);pdf.setFontSize(9);pdf.text('Made with Kaavi Studio, '+SITE,1,28.6);pdf.setFontSize(11);
 const lines=['Finished size on the wall: '+wcm+' cm wide and '+Math.round(hcm)+' cm tall.',cols*rows+' pages: '+rows+' rows and '+cols+' columns, numbered as on the map below.','1. Print at 100% size (turn off "fit to page").','2. Lay the pages out like the map and tape them edge to edge.','3. Trace the black lines onto the lime plaster.','4. Scrape away the red layer inside the grey areas to reveal white.'];
 lines.forEach((l,i)=>pdf.text(l,1,3.2+i*.7));
 const mapW=17,mapH=Math.min(15,mapW*hcm/wcm),mw=mapW*Math.min(1,15/(mapW*hcm/wcm)),prev=stencilCanvas(0,0,SW,SH,600,Math.round(600*SH/SW),fill);
@@ -115,7 +124,7 @@ pdf.addImage(prev.toDataURL('image/jpeg',.8),'JPEG',1,8,mw,mapH);pdf.setDrawColo
 for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=1+c*PW/wcm*mw,y=8+r*PH/hcm*mapH,w=Math.min(PW/wcm*mw,1+mw-x),h=Math.min(PH/hcm*mapH,8+mapH-y);pdf.rect(x,y,w,h);pdf.text(String(r*cols+c+1),x+.15,y+.45)}
 pdf.setTextColor(0);
 for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){pdf.addPage();const t=stencilCanvas(c*PW*ppc,r*PH*ppc,PW*ppc,PH*ppc,Math.round(PW*DPC),Math.round(PH*DPC),fill);
-pdf.addImage(t.toDataURL('image/jpeg',.85),'JPEG',1,1.6,PW,PH);pdf.setFontSize(10);pdf.text('Page '+(r*cols+c+1)+' of '+cols*rows+'  \u00b7  row '+(r+1)+', column '+(c+1)+'  \u00b7  Kaavi studio wall stencil',1,1.1);
+pdf.addImage(t.toDataURL('image/jpeg',.85),'JPEG',1,1.6,PW,PH);pdf.setFontSize(10);pdf.text('Page '+(r*cols+c+1)+' of '+cols*rows+'  \u00b7  row '+(r+1)+', column '+(c+1)+'  \u00b7  Made with Kaavi Studio, '+SITE,1,1.1);
 pdf.setLineWidth(.02);for(const[x,y]of[[1,1.6],[1+PW,1.6],[1,1.6+PH],[1+PW,1.6+PH]]){pdf.line(x-.4,y,x+.4,y);pdf.line(x,y-.4,x,y+.4)}}
 return pdf}
 $('stgo').onclick=async()=>{const wcm=Math.max(20,Math.min(400,+$('stw').value||120)),fill=$('stfill').checked;$('stmsg').textContent='Making your stencil…';

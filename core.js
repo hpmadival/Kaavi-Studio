@@ -119,3 +119,8 @@ if(arch){const ah=Math.min(ih*.28,iw*.45);g.beginPath();g.moveTo(ix,iy+ih);g.lin
 C(ix+iw*.1,iy+ah*.28,ah*.07,1);C(ix+iw*.9,iy+ah*.28,ah*.07,1);
 iy+=ah*.55;ih-=ah*.55;ix+=iw*.06;iw*=.88}
 fn(ix,iy,iw,ih,r)}
+
+/* Kaavi Studio logo: a lotus blooming from a pond (64 by 64 drawing) */
+const LOGO={petals:["M32 10C38.5 18 38.5 29 32 38C25.5 29 25.5 18 32 10Z","M30.6 38.5C23 37 17.5 30.5 16 21.5C24 22.5 29.5 29 30.6 38.5Z","M33.4 38.5C41 37 46.5 30.5 48 21.5C40 22.5 34.5 29 33.4 38.5Z","M29.5 40C21.5 41 13.5 38 9.5 32.5C18 30.5 25.5 34 29.5 40Z","M34.5 40C42.5 41 50.5 38 54.5 32.5C46 30.5 38.5 34 34.5 40Z"],
+waves:["M9 46Q14.5 43 20 46T31 46T42 46T53 46","M14 52.5Q19.5 49.5 25 52.5T36 52.5T47 52.5","M21 58.5Q26.5 55.5 32 58.5T43 58.5"]};
+function drawLogoMark(x,X,Y,S,col){x.save();x.translate(X,Y);x.scale(S/64,S/64);x.fillStyle=col;x.strokeStyle=col;x.lineWidth=2.6;x.lineCap='round';for(const p of LOGO.petals)x.fill(new Path2D(p));for(const p of LOGO.waves)x.stroke(new Path2D(p));x.restore()}
